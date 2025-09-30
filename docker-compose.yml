@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  llama-server:
+    build: .
+    container_name: llama-cpp-rocm
+    devices:
+      - /dev/kfd
+      - /dev/dri
+    group_add:
+      - video
+      - render
+    ipc: host
+    security_opt:
+      - seccomp:unconfined
+    cap_add:
+      - SYS_PTRACE
+    volumes:
+      - ./models:/models
+      - ./scripts:/scripts
+    environment:
+      - HSA_OVERRIDE_GFX_VERSION=11.0.0  # Adjust for your AMD GPU
+      - ROCR_VISIBLE_DEVICES=0,1,2,3     # Adjust for your GPU count
+      - MODEL_PATH=/models/Qwen3-Next-80B-A3B-IQ2_M-00001-of-00008.gguf
+      - GPU_LAYERS=99                     # Adjust based on VRAM
+      - CONTEXT_SIZE=4096
+      - HOST=0.0.0.0
+      - PORT=8080
+    ports:
+      - "8080:8080"
+    stdin_open: true
+    tty: true
